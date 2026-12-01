@@ -1,15 +1,43 @@
 """Base entities for IdealClima."""
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import IdealClimaCoordinator
+
+if TYPE_CHECKING:
+    from . import IdealClimaConfigEntry
+
+
+@callback
+def async_setup_zone_entities(
+    entry: IdealClimaConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+    factory: Callable[[IdealClimaCoordinator, str], Iterable[Entity]],
+) -> None:
+    """Add entities for current zones and for zones that appear later."""
+    coordinator = entry.runtime_data
+    async_add_entities(
+        entity for dev_id in coordinator.state["clima"] for entity in factory(coordinator, dev_id)
+    )
+
+    @callback
+    def _async_new_zone(dev_id: str) -> None:
+        async_add_entities(factory(coordinator, dev_id))
+
+    entry.async_on_unload(
+        async_dispatcher_connect(
+            coordinator.hass, coordinator.new_zone_signal, _async_new_zone
+        )
+    )
 
 
 def hub_identifier(coordinator: IdealClimaCoordinator) -> tuple[str, str]:
@@ -72,6 +100,7 @@ class IdealClimaZoneEntity(IdealClimaBaseEntity):
             name=self.zone.get("name") or f"Zona {dev_id}",
             manufacturer="IdealClima",
             model="Integra Link Thermostat",
+            via_device=hub_identifier(coordinator),
         )
 
     @property

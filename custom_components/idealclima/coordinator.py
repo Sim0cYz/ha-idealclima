@@ -63,6 +63,8 @@ class IdealClimaCoordinator:
         self.hass = hass
         self.entry = entry
         self.signal = f"{DOMAIN}_{entry.entry_id}_update"
+        # Inviato con il dev_id quando compare una zona non vista all'avvio.
+        self.new_zone_signal = f"{DOMAIN}_{entry.entry_id}_new_zone"
         self.state: dict[str, Any] = {"clima": {}, "main": {}, "season": None}
         self.raw: dict[str, Any] = {}
         self.last_data: datetime | None = None
@@ -117,7 +119,8 @@ class IdealClimaCoordinator:
 
     @property
     def season_known(self) -> bool:
-        return M_SEASON is not None
+        """True once the gateway has actually reported the current season."""
+        return self.state["season"] is not None
 
     # ── incoming data ────────────────────────────────────────────
 
@@ -131,6 +134,7 @@ class IdealClimaCoordinator:
         for key, value in data.items():
             self.raw[key] = value
         changed = False
+        known_zones = set(self.state["clima"])
         if "clima" in data:
             changed |= self._parse_clima(data["clima"])
             self._clima_seq += 1
@@ -148,6 +152,12 @@ class IdealClimaCoordinator:
             self._first_data.set()
         if changed:
             async_dispatcher_send(self.hass, self.signal)
+        # Zone comparse dopo il setup: le piattaforme creano le nuove entità.
+        # (Prima del primo dato le piattaforme non sono ancora caricate e
+        # leggeranno comunque tutte le zone presenti in state.)
+        for dev_id in self.state["clima"].keys() - known_zones:
+            _LOGGER.info("IdealClima: nuova zona %s", dev_id)
+            async_dispatcher_send(self.hass, self.new_zone_signal, dev_id)
 
     def _parse_clima(self, devices: Any) -> bool:
         if not isinstance(devices, list):

@@ -25,7 +25,7 @@ from .const import (
     SEA_WINTER,
     TEMP_STEP,
 )
-from .entity import IdealClimaZoneEntity
+from .entity import IdealClimaZoneEntity, async_setup_zone_entities
 
 PARALLEL_UPDATES = 1
 
@@ -37,9 +37,10 @@ async def async_setup_entry(
     entry: IdealClimaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    async_add_entities(
-        IdealClimaClimate(coordinator, dev_id) for dev_id in coordinator.state["clima"]
+    async_setup_zone_entities(
+        entry,
+        async_add_entities,
+        lambda coordinator, dev_id: [IdealClimaClimate(coordinator, dev_id)],
     )
 
 

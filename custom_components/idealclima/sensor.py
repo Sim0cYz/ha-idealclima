@@ -21,7 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IdealClimaConfigEntry
-from .entity import IdealClimaZoneEntity
+from .entity import IdealClimaZoneEntity, async_setup_zone_entities
 
 PARALLEL_UPDATES = 0
 
@@ -69,11 +69,12 @@ async def async_setup_entry(
     entry: IdealClimaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator = entry.runtime_data
-    async_add_entities(
-        IdealClimaSensor(coordinator, dev_id, description)
-        for dev_id in coordinator.state["clima"]
-        for description in SENSORS
+    async_setup_zone_entities(
+        entry,
+        async_add_entities,
+        lambda coordinator, dev_id: [
+            IdealClimaSensor(coordinator, dev_id, description) for description in SENSORS
+        ],
     )
 
 
