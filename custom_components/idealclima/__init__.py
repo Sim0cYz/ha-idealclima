@@ -33,10 +33,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: IdealClimaConfigEntry) -
     await coordinator.async_start()
 
     if not await coordinator.async_wait_first_data(FIRST_DATA_TIMEOUT):
-        await coordinator.async_stop()
-        raise ConfigEntryNotReady(
-            "Nessun dato ricevuto dal server IdealClima: riprovo più tardi"
-        )
+        if coordinator.last_data is None:
+            await coordinator.async_stop()
+            raise ConfigEntryNotReady(
+                "Nessun dato ricevuto dal server IdealClima: riprovo più tardi"
+            )
+        # Il server risponde ma non ha (ancora) inviato zone: carichiamo
+        # comunque, le zone verranno aggiunte appena compaiono.
+        _LOGGER.warning("IdealClima: nessuna zona ricevuta, in attesa di dati")
 
     entry.runtime_data = coordinator
     entry.async_on_unload(coordinator.async_stop)

@@ -31,33 +31,34 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-# Parole che, se presenti in una risposta testuale del server, indicano un errore.
-_ERROR_WORDS = (
-    "error",
-    "errore",
-    "missing",
-    "invalid",
-    "unauthorized",
-    "denied",
-    "not allowed",
-    "not found",
-    "fail",
+# Parole intere che, se presenti in una risposta testuale del server, indicano
+# un errore (confronto per parola, così "failover" o "errorless" non scattano).
+_ERROR_RE = re.compile(
+    r"\b(error|errore|missing|invalid|unauthori[sz]ed|denied|not allowed|"
+    r"not found|fail|failed|failure)\b",
+    re.IGNORECASE,
 )
 _ERROR_STATUS = {"error", "ko", "nok", "fail", "failed", "false"}
 
+_SECRET_KEYS = {"password", "hash", "username"}
+_REDACTED = "**REDACTED**"
 
-_SECRET_KEYS = {"password", "hash", "id", "username", "_id"}
 
+def redact(value: Any, secrets: frozenset[str] = frozenset()) -> Any:
+    """Remove credentials echoed back by the server (it returns them in 'out').
 
-def redact(value: Any) -> Any:
-    """Remove credentials echoed back by the server (it returns them in 'out')."""
+    Credential keys are always hidden; any other string equal to one of
+    `secrets` (user id / hash) is hidden too, so device ids stay readable.
+    """
     if isinstance(value, dict):
         return {
-            k: ("**REDACTED**" if k in _SECRET_KEYS else redact(v))
+            k: (_REDACTED if k in _SECRET_KEYS else redact(v, secrets))
             for k, v in value.items()
         }
     if isinstance(value, list):
-        return [redact(v) for v in value]
+        return [redact(v, secrets) for v in value]
+    if isinstance(value, str) and value in secrets:
+        return _REDACTED
     return value
 
 
@@ -110,10 +111,8 @@ def response_error(body: Any) -> str | None:
             if key in body and body[key] is False:
                 return str(body.get("message") or body.get("msg") or f"{key}=false")
         return None
-    if isinstance(body, str):
-        low = body.lower()
-        if any(word in low for word in _ERROR_WORDS):
-            return body.strip()[:200]
+    if isinstance(body, str) and _ERROR_RE.search(body):
+        return body.strip()[:200]
     return None
 
 
@@ -267,7 +266,7 @@ class IdealClimaClient:
         except json.JSONDecodeError:
             body = text
 
-        body = redact(body)
+        body = redact(body, frozenset({self._user_id, self._hash_id}))
         _LOGGER.debug("IdealClima: POST /%s %s → %s %s", endpoint, public, status, body)
 
         if status >= 400:
