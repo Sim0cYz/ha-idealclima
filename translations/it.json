@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connetti IdealClima (Integra Link)",
+        "description": "Scansiona il QR code dall'app Integra Link con un lettore QR e incolla qui il testo ottenuto.\n\nEsempio: `{ id :'00DB602C003A',hash:'ce72e904...'}`",
+        "data": {
+          "qr_json": "Contenuto QR code"
+        }
+      }
+    },
+    "error": {
+      "invalid_qr": "Testo non riconosciuto: deve contenere i campi 'id' e 'hash'.",
+      "cannot_connect": "Impossibile connettersi o nessun dato ricevuto. Verifica che la centralina sia online e che il QR sia corretto."
+    },
+    "abort": {
+      "already_configured": "Questo gateway è già configurato."
+    }
+  },
+  "entity": {
+    "select": {
+      "stagione": {
+        "name": "Stagione",
+        "state": {
+          "estate": "Estate (raffrescamento)",
+          "inverno": "Inverno (riscaldamento)"
+        }
+      }
+    },
+    "number": {
+      "setpoint_notte": {
+        "name": "Setpoint notte"
+      }
+    },
+    "sensor": {
+      "temperatura_massetto": {
+        "name": "Temperatura massetto"
+      },
+      "umidita": {
+        "name": "Umidità"
+      },
+      "punto_di_rugiada": {
+        "name": "Punto di rugiada"
+      }
+    }
+  },
+  "services": {
+    "get_raw_state": {
+      "name": "Leggi dati grezzi",
+      "description": "Restituisce i dati grezzi ricevuti dalla centralina e le ultime risposte ai comandi. Serve per diagnosticare il protocollo.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integrazione",
+          "description": "Da indicare solo se hai più centraline IdealClima."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Invia comando (avanzato)",
+      "description": "Invia un comando arbitrario alla centralina e restituisce la risposta del server. Solo per diagnostica: un comando sbagliato può modificare l'impianto.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integrazione",
+          "description": "Da indicare solo se hai più centraline IdealClima."
+        },
+        "dev_type": {
+          "name": "Tipo dispositivo",
+          "description": "Es. clima o main."
+        },
+        "dev_id": {
+          "name": "ID dispositivo",
+          "description": "Numero della zona (0 per la centralina)."
+        },
+        "action": {
+          "name": "Azione",
+          "description": "Es. setpoints, season, turn."
+        },
+        "values": {
+          "name": "Valori",
+          "description": "Lista di valori, es. [\"off\"]."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Vecchia versione tenuta solo come backup locale, fuori dal repo
+bak_ok/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

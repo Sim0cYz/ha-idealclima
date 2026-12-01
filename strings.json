@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect IdealClima (Integra Link)",
+        "description": "Scan the QR code shown by the Integra Link app with a QR reader and paste the text here.\n\nExample: `{ id :'00DB602C003A',hash:'ce72e904...'}`",
+        "data": {
+          "qr_json": "QR code content"
+        }
+      }
+    },
+    "error": {
+      "invalid_qr": "Unrecognised text: it must contain the 'id' and 'hash' fields.",
+      "cannot_connect": "Cannot connect or no data received. Check that the gateway is online and the QR is correct."
+    },
+    "abort": {
+      "already_configured": "This gateway is already configured."
+    }
+  },
+  "entity": {
+    "select": {
+      "stagione": {
+        "name": "Season",
+        "state": {
+          "estate": "Summer (cooling)",
+          "inverno": "Winter (heating)"
+        }
+      }
+    },
+    "number": {
+      "setpoint_notte": {
+        "name": "Night setpoint"
+      }
+    },
+    "sensor": {
+      "temperatura_massetto": {
+        "name": "Floor temperature"
+      },
+      "umidita": {
+        "name": "Humidity"
+      },
+      "punto_di_rugiada": {
+        "name": "Dew point"
+      }
+    }
+  },
+  "services": {
+    "get_raw_state": {
+      "name": "Read raw data",
+      "description": "Returns the raw data pushed by the gateway and the latest command responses, for protocol diagnostics.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integration",
+          "description": "Only needed with more than one IdealClima gateway."
+        }
+      }
+    },
+    "send_command": {
+      "name": "Send command (advanced)",
+      "description": "Sends an arbitrary command to the gateway and returns the server response. Diagnostics only: a wrong command can change the system.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integration",
+          "description": "Only needed with more than one IdealClima gateway."
+        },
+        "dev_type": {
+          "name": "Device type",
+          "description": "E.g. clima or main."
+        },
+        "dev_id": {
+          "name": "Device ID",
+          "description": "Zone number (0 for the gateway)."
+        },
+        "action": {
+          "name": "Action",
+          "description": "E.g. setpoints, season, turn."
+        },
+        "values": {
+          "name": "Values",
+          "description": "List of values, e.g. [\"off\"]."
+        }
+      }
+    }
+  }
+}

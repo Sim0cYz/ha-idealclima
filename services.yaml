@@ -1,0 +1,38 @@
+get_raw_state:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: idealclima
+
+send_command:
+  fields:
+    config_entry_id:
+      required: false
+      selector:
+        config_entry:
+          integration: idealclima
+    dev_type:
+      required: true
+      example: clima
+      selector:
+        text:
+    dev_id:
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 0
+          max: 99
+          mode: box
+    action:
+      required: true
+      example: turn
+      selector:
+        text:
+    values:
+      required: true
+      example: '["off"]'
+      selector:
+        object:

@@ -1,0 +1,13 @@
+{
+  "domain": "idealclima",
+  "name": "IdealClima (Integra Link)",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Sim0cYz/ha-idealclima",
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "loggers": ["socketio", "engineio"],
+  "requirements": ["python-socketio[asyncio_client]>=5.0.0"],
+  "version": "2.0.0"
+}
