@@ -100,7 +100,6 @@ class IdealClimaZoneEntity(IdealClimaBaseEntity):
             name=self.zone.get("name") or f"Zona {dev_id}",
             manufacturer="IdealClima",
             model="Integra Link Thermostat",
-            via_device=hub_identifier(coordinator),
         )
 
     @property

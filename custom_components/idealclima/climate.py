@@ -49,7 +49,7 @@ class IdealClimaClimate(IdealClimaZoneEntity, ClimateEntity):
 
     _attr_name = None  # usa il nome della zona
     _attr_translation_key = "zona"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = TEMP_STEP
     _attr_min_temp = MIN_TEMP
     _attr_max_temp = MAX_TEMP
@@ -82,8 +82,8 @@ class IdealClimaClimate(IdealClimaZoneEntity, ClimateEntity):
 
     @property
     def hvac_action(self) -> HVACAction | None:
-        current = self.current_temperature
-        target = self.target_temperature
+        current = self.native_current_temperature
+        target = self.native_target_temperature
         if current is None or target is None or self._season is None:
             return None  # non lo sappiamo: meglio non inventarlo
         if self._season == SEA_SUMMER:
@@ -91,7 +91,7 @@ class IdealClimaClimate(IdealClimaZoneEntity, ClimateEntity):
         return HVACAction.HEATING if current < target else HVACAction.IDLE
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         return self.zone.get("current_temp")
 
     @property
@@ -99,7 +99,7 @@ class IdealClimaClimate(IdealClimaZoneEntity, ClimateEntity):
         return self.zone.get("humidity")
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         return self.zone.get("setpoint_day")
 
     @property
