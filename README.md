@@ -33,6 +33,24 @@ con il display, riutilizzando la logica delle entità di questa integrazione.
 
 ## Installazione
 
-Copiare la cartella `idealclima/` in `config/custom_components/` di Home Assistant
-e riavviare. Aggiungere l'integrazione da **Impostazioni → Dispositivi e servizi**,
-incollando il contenuto JSON del QR code.
+### Tramite Marketplace / HACS (consigliato)
+
+1. In Home Assistant: **Marketplace** (ex HACS) → menu in alto a destra →
+   **Custom repositories**.
+2. Aggiungere `https://github.com/Sim0cYz/ha-idealclima` con categoria
+   **Integration** e scaricare.
+3. Riavviare Home Assistant.
+
+Essendo la repo privata, l'account GitHub collegato al Marketplace deve avere
+accesso al repository. Gli aggiornamenti compaiono nel Marketplace a ogni nuova
+*release* pubblicata su GitHub.
+
+### Manuale
+
+Copiare la cartella `custom_components/idealclima/` in `config/custom_components/`
+di Home Assistant e riavviare.
+
+### Configurazione
+
+Aggiungere l'integrazione da **Impostazioni → Dispositivi e servizi**, incollando
+il contenuto JSON del QR code dell'impianto.

@@ -69,6 +69,13 @@ class IdealClimaCoordinator:
         self._first_data = asyncio.Event()
         self._unsub_watchdog: Callable[[], None] | None = None
 
+        # Dopo un cambio stagione la centralina ricarica i setpoint per zona:
+        # chi ricompone un comando setpoints deve attendere il push successivo
+        # per non riscrivere i valori della stagione precedente.
+        self.awaiting_season_setpoints = False
+        self._clima_seq = 0
+        self._season_pending_seq = 0
+
         self.client = IdealClimaClient(
             session,
             entry.data[CONF_USER_ID],
@@ -126,6 +133,14 @@ class IdealClimaCoordinator:
         changed = False
         if "clima" in data:
             changed |= self._parse_clima(data["clima"])
+            self._clima_seq += 1
+            if (
+                self.awaiting_season_setpoints
+                and self._clima_seq > self._season_pending_seq
+            ):
+                # È arrivato un push "clima" successivo al cambio stagione:
+                # i setpoint della nuova stagione sono ora nello stato.
+                self.awaiting_season_setpoints = False
         if "main" in data:
             changed |= self._parse_main(data["main"])
         self.last_data = datetime.now(UTC)
@@ -190,6 +205,29 @@ class IdealClimaCoordinator:
         if dev_id in self.state["clima"]:
             self.state["clima"][dev_id].update(fields)
             async_dispatcher_send(self.hass, self.signal)
+
+    @callback
+    def note_season_command(self) -> None:
+        """Segna che è stato inviato un cambio stagione.
+
+        I setpoint per zona cambieranno al prossimo push "clima": finché non
+        arriva, async_wait_fresh_setpoints fa attendere chi deve ricomporre un
+        comando setpoints.
+        """
+        self.awaiting_season_setpoints = True
+        self._season_pending_seq = self._clima_seq
+
+    async def async_wait_fresh_setpoints(self, timeout: float) -> bool:
+        """Attende i setpoint aggiornati dopo un cambio stagione.
+
+        Ritorna subito True se non c'è un cambio stagione in sospeso; altrimenti
+        attende (fino a timeout) il push "clima" successivo al comando.
+        """
+        if not self.awaiting_season_setpoints:
+            return True
+        return await self.async_wait_for(
+            lambda: not self.awaiting_season_setpoints, timeout
+        )
 
     async def async_wait_for(self, predicate: Callable[[], bool], timeout: float) -> bool:
         """Wait until the pushed state satisfies predicate."""

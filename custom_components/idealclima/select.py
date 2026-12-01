@@ -52,7 +52,7 @@ class IdealClimaSeasonSelect(IdealClimaHubEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         season = OPTION_TO_SEASON[option]
         if season != self.coordinator.state.get("season"):
-            self.coordinator.awaiting_season_setpoints = True
+            self.coordinator.note_season_command()
         await self.coordinator.async_command(self.coordinator.client.set_season(season))
         if not self.coordinator.season_known:
             _LOGGER.warning(

@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import IdealClimaConfigEntry
 from .const import (
+    COMMAND_CONFIRM_TIMEOUT,
     MAX_HUMIDITY,
     MAX_TEMP,
     MIN_HUMIDITY,
@@ -127,6 +128,9 @@ class IdealClimaClimate(IdealClimaZoneEntity, ClimateEntity):
         night: float | None = None,
         humidity: float | None = None,
     ) -> None:
+        # Se è in corso un cambio stagione, attende i setpoint aggiornati per
+        # non riscrivere quelli della stagione precedente.
+        await self.coordinator.async_wait_fresh_setpoints(COMMAND_CONFIRM_TIMEOUT)
         z = self.zone
         day = day if day is not None else z.get("setpoint_day")
         night = night if night is not None else z.get("setpoint_night")
